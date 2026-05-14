@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RHS Group — Special Rate Request Board</title>
+<style>
+  :root {
+    --navy: #1B3A6B;
+    --navy-light: #2E5FAC;
+    --gold: #C9A84C;
+    --gold-light: #F5E6C0;
+    --green: #1A6B3C;
+    --green-light: #E8F5EE;
+    --green-mid: #97C459;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --red-mid: #F09595;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+    --amber-mid: #EF9F27;
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --text-faint: #9b9b9b;
+    --border: #e0e0e0;
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface2: #f8f9fc;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+  /* ── Header ── */
+  .header { background: var(--navy); color: #fff; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .header-logo { width: 32px; height: 32px; background: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: var(--navy); letter-spacing: .03em; }
+  .header-title { font-size: 15px; font-weight: 600; color: #fff; }
+  .header-sub { font-size: 11px; color: rgba(255,255,255,.55); }
+  .header-right { display: flex; gap: 8px; align-items: center; }
+
+  /* ── Nav tabs ── */
+  .nav { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; padding: 0 1.5rem; gap: 4px; }
+  .nav-tab { padding: 12px 18px; font-size: 13px; font-weight: 500; color: var(--text-muted); border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; transition: all .15s; white-space: nowrap; }
+  .nav-tab:hover { color: var(--navy); }
+  .nav-tab.active { color: var(--navy); border-bottom-color: var(--navy); }
+  .nav-badge { background: var(--amber-mid); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
+
+  /* ── Page ── */
+  .page { display: none; padding: 1.5rem; max-width: 960px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── Cards ── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+
+  /* ── Stats grid ── */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  @media(max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
+  .stat-label { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .stat-value { font-size: 28px; font-weight: 600; line-height: 1; }
+  .stat-value.pending { color: var(--amber); }
+  .stat-value.approved { color: var(--green); }
+  .stat-value.rejected { color: var(--red); }
+
+  /* ── Filter bar ── */
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; align-items: center; }
+  .filters select, .filters input[type=text] { font-size: 12px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); height: 34px; }
+  .filters input[type=text] { flex: 1; min-width: 160px; }
+
+  /* ── Request cards ── */
+  .section-label { font-size: 11px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .75rem; margin-top: 1.25rem; }
+  .req-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: .75rem; border-left: 4px solid var(--border); transition: box-shadow .15s; }
+  .req-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+  .req-card.pending { border-left-color: var(--amber-mid); }
+  .req-card.approved { border-left-color: var(--green-mid); }
+  .req-card.rejected { border-left-color: var(--red-mid); }
+  .req-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .75rem; flex-wrap: wrap; gap: 8px; }
+  .req-corridor { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .req-meta-line { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .req-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: .75rem; }
+  @media(max-width: 500px) { .req-chips { grid-template-columns: 1fr 1fr; } }
+  .chip { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 10px; }
+  .chip-label { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .chip-val { font-size: 13px; font-weight: 600; color: var(--text); }
+  .req-notes { font-size: 12px; color: var(--text-muted); line-height: 1.5; background: var(--surface2); border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: .75rem; }
+  .req-decision-note { font-size: 12px; color: var(--text-muted); background: var(--amber-light); border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: .75rem; border-left: 3px solid var(--amber-mid); font-style: italic; }
+  .req-decision-note.approved { background: var(--green-light); border-left-color: var(--green-mid); }
+  .req-decision-note.rejected { background: var(--red-light); border-left-color: var(--red-mid); }
+  .req-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .req-cargo { font-size: 12px; color: var(--text-muted); }
+  .action-btns { display: flex; gap: 6px; }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 99px; }
+  .badge.pending { background: var(--amber-light); color: var(--amber); }
+  .badge.approved { background: var(--green-light); color: var(--green); }
+  .badge.rejected { background: var(--red-light); color: var(--red); }
+  .badge.new { background: #E6F1FB; color: #185FA5; }
+
+  /* ── Buttons ── */
+  .btn { font-size: 12px; font-weight: 600; padding: 7px 16px; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid; transition: all .15s; white-space: nowrap; }
+  .btn:active { transform: scale(0.97); }
+  .btn-approve { background: var(--green-light); color: var(--green); border-color: var(--green-mid); }
+  .btn-approve:hover { background: #C0DD97; }
+  .btn-reject { background: var(--red-light); color: var(--red); border-color: var(--red-mid); }
+  .btn-reject:hover { background: #F7C1C1; }
+  .btn-outline { background: var(--surface); color: var(--text-muted); border-color: var(--border); }
+  .btn-outline:hover { background: var(--surface2); }
+  .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); font-size: 14px; padding: 10px 24px; border-radius: var(--radius-sm); }
+  .btn-primary:hover { background: var(--navy-light); }
+  .btn-gold { background: var(--gold); color: var(--navy); border-color: var(--gold); font-size: 12px; }
+  .btn-gold:hover { background: #d4b05c; }
+  .btn-sm { font-size: 11px; padding: 5px 12px; }
+
+  /* ── Form ── */
+  .form-section-title { font-size: 12px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: .06em; border-bottom: 2px solid var(--gold); padding-bottom: 6px; margin-bottom: 1rem; margin-top: 1.5rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width: 580px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  @media(max-width: 700px) { .form-grid.three { grid-template-columns: 1fr 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .form-label .req { color: var(--red); margin-left: 2px; }
+  .form-group input, .form-group select, .form-group textarea {
+    font-size: 13px; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text); transition: border-color .15s; font-family: inherit;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--navy-light); box-shadow: 0 0 0 3px rgba(46,95,172,.12);
+  }
+  .form-group textarea { height: 80px; resize: vertical; }
+  .form-submit-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+
+  /* ── Success screen ── */
+  .success-screen { text-align: center; padding: 3rem 1rem; }
+  .success-icon { width: 64px; height: 64px; background: var(--green-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 28px; }
+  .success-title { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: .5rem; }
+  .success-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6; }
+
+  /* ── Login screen ── */
+  .login-wrap { max-width: 380px; margin: 4rem auto; padding: 1.5rem; }
+  .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; }
+  .login-logo { text-align: center; margin-bottom: 1.5rem; }
+  .login-logo-badge { width: 52px; height: 52px; background: var(--navy); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: var(--gold); margin: 0 auto 10px; }
+  .login-title { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .login-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* ── Modal ── */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; max-width: 440px; width: 100%; }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: .5rem; }
+  .modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5; }
+  .modal-textarea { width: 100%; font-size: 13px; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); height: 90px; resize: vertical; font-family: inherit; }
+  .modal-textarea:focus { outline: none; border-color: var(--navy-light); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1rem; }
+
+  /* ── Toast ── */
+  .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 18px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(8px); transition: all .25s; pointer-events: none; z-index: 999; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { background: var(--green-light); color: var(--green); border: 1px solid var(--green-mid); }
+  .toast.error { background: var(--red-light); color: var(--red); border: 1px solid var(--red-mid); }
+  .toast.info { background: #E6F1FB; color: #185FA5; border: 1px solid #85B7EB; }
+
+  /* ── Empty state ── */
+  .empty-state { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
+  .empty-icon { font-size: 48px; margin-bottom: 1rem; }
+  .empty-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: .5rem; }
+  .empty-sub { font-size: 13px; }
+
+  /* ── Export / header bar ── */
+  .board-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+  .board-title { font-size: 18px; font-weight: 700; color: var(--navy); }
+
+  /* ── Welcome banner ── */
+  .welcome-banner { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); border-radius: var(--radius); padding: 1.5rem 1.75rem; margin-bottom: 1.5rem; color: #fff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .welcome-text h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .welcome-text p { font-size: 13px; color: rgba(255,255,255,.7); line-height: 1.5; }
+  .welcome-badge { background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+
+  /* ── Submit page banner ── */
+  .submit-banner { background: var(--navy); color: #fff; border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+  .submit-banner h2 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .submit-banner p { font-size: 12px; color: rgba(255,255,255,.7); line-height: 1.5; }
+
+  /* ── Market Intel Cards ── */
+  .intel-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: .75rem; border-left: 4px solid var(--navy-light); transition: box-shadow .15s; }
+  .intel-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+  .intel-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .5rem; flex-wrap: wrap; gap: 8px; }
+  .intel-corridor { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .intel-meta { font-size: 11px; color: var(--text-faint); margin-top: 3px; }
+  .intel-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: .5rem 0; }
+  .intel-body { font-size: 12px; color: var(--text-muted); line-height: 1.5; background: var(--surface2); border-radius: var(--radius-sm); padding: 8px 10px; margin-top: .5rem; }
+  .intel-rate-tag { display: inline-flex; align-items: center; gap: 5px; background: #E6F1FB; color: #185FA5; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+  .intel-space-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+  .intel-space-tag.tight { background: var(--red-light); color: var(--red); }
+  .intel-space-tag.limited { background: var(--amber-light); color: var(--amber); }
+  .intel-space-tag.normal { background: var(--green-light); color: var(--green); }
+  .intel-space-tag.excess { background: #E6F1FB; color: #185FA5; }
+
+  /* ── Rate Guide ── */
+  .rate-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+  .rate-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+  .rate-table th { background: var(--navy); color: #fff; padding: 9px 12px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  .rate-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .rate-table tr:last-child td { border-bottom: none; }
+  .rate-table tr:hover td { background: var(--surface2); }
+  .rate-floor { color: var(--red); font-weight: 700; }
+  .rate-target { color: var(--green); font-weight: 700; font-size: 14px; }
+  .rate-ceiling { color: var(--amber); font-weight: 700; }
+  .rate-pill { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+  .rate-pill.valid { background: var(--green-light); color: var(--green); }
+  .rate-pill.expired { background: var(--red-light); color: var(--red); }
+  .rate-pill.nodate { background: var(--surface2); color: var(--text-faint); border: 1px solid var(--border); }
+  .rate-entry-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: .75rem; }
+  .rate-corridor-label { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: .5rem; }
+  .rate-numbers { display: flex; gap: 20px; flex-wrap: wrap; margin: .5rem 0; }
+  .rate-num-block { text-align: center; }
+  .rate-num-label { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+  .rate-num-val { font-size: 20px; font-weight: 700; }
+  .ref-note { font-size: 11px; color: var(--text-faint); font-style: italic; margin-top: 1rem; padding: .75rem 1rem; background: var(--amber-light); border-radius: var(--radius-sm); border-left: 3px solid var(--amber-mid); }
+
+  /* ── Responsive ── */
+  @media(max-width: 480px) {
+    .header { padding: 0 1rem; }
+    .nav { padding: 0 .75rem; overflow-x: auto; }
+    .page { padding: 1rem; }
+    .card { padding: 1rem; }
+    .welcome-banner { padding: 1rem 1.25rem; }
+    .req-chips { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">RHS</div>
+    <div>
+      <div class="header-title">Special Rate Request Board</div>
+      <div class="header-sub">RHS Group — Pricing Team</div>
+    </div>
+  </div>
+  <div class="header-right" id="header-right">
+    <span id="header-office-label" style="font-size:12px;color:rgba(255,255,255,.6);display:none"></span>
+    <button class="btn btn-outline btn-sm" onclick="logout()" id="btn-logout" style="display:none;font-size:11px;">Sign out</button>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav" style="display:none">
+  <button class="nav-tab active" onclick="showPage('board')" id="tab-board">📋 Approval Board <span class="nav-badge" id="pending-count" style="display:none">0</span></button>
+  <button class="nav-tab" onclick="showPage('history')" id="tab-history">📁 History</button>
+  <button class="nav-tab" onclick="showPage('submit')" id="tab-submit">➕ New Request</button>
+  <button class="nav-tab" onclick="showPage('marketintel')" id="tab-marketintel">📊 Market Intel <span class="nav-badge" id="intel-new-count" style="display:none">0</span></button>
+  <button class="nav-tab" onclick="showPage('rateguide')" id="tab-rateguide">📋 Rate Guidelines</button>
+</nav>
+
+<!-- PUBLIC NAV (for non-admin) -->
+<nav class="nav" id="public-nav" style="display:none">
+  <button class="nav-tab active" onclick="showPublicPage('submit')" id="pub-tab-submit">➕ Submit Request</button>
+  <button class="nav-tab" onclick="showPublicPage('track')" id="pub-tab-track">🔍 Track My Request</button>
+  <button class="nav-tab" onclick="showPublicPage('marketintel')" id="pub-tab-marketintel">📊 Market Intel</button>
+  <button class="nav-tab" onclick="showPublicPage('rates')" id="pub-tab-rates">📋 Rate Reference</button>
+  <button class="nav-tab" onclick="showAdminLogin()" id="pub-tab-admin" style="margin-left:auto">🔐 Admin</button>
+</nav>
+
+<!-- ════════════════ ROLE SELECTION / LANDING ════════════════ -->
+<div id="landing-page" style="padding:2rem 1rem;max-width:600px;margin:0 auto">
+  <div style="text-align:center;margin-bottom:2rem">
+    <div style="width:64px;height:64px;background:var(--navy);border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;color:var(--gold);margin:0 auto 1rem">RHS</div>
+    <h1 style="font-size:22px;font-weight:700;color:var(--navy);margin-bottom:6px">RHS Group — Rate Request Board</h1>
+    <p style="font-size:13px;color:var(--text-muted);line-height:1.6">Rais Hassan Saadi Group  ·  Dubai, UAE<br>Shipping Agency · Logistics · Freight Forwarding · NVOCC</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:1.5rem">
+    <div class="card" style="cursor:pointer;text-align:center;padding:2rem 1rem;transition:box-shadow .15s;border:2px solid var(--border)" onmouseenter="this.style.boxShadow='0 4px 20px rgba(0,0,0,.1)'" onmouseleave="this.style.boxShadow=''" onclick="enterAsAgent()">
+      <div style="font-size:40px;margin-bottom:.75rem">📤</div>
+      <div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:.5rem">Sales / Agent</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.5">Submit a special rate request or track a request you submitted</div>
+    </div>
+    <div class="card" style="cursor:pointer;text-align:center;padding:2rem 1rem;transition:box-shadow .15s;border:2px solid var(--gold)" onmouseenter="this.style.boxShadow='0 4px 20px rgba(0,0,0,.1)'" onmouseleave="this.style.boxShadow=''" onclick="enterAsAdmin()">
+      <div style="font-size:40px;margin-bottom:.75rem">🔐</div>
+      <div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:.5rem">Pricing Team</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.5">Review, approve or reject requests — Admin access required</div>
+    </div>
+  </div>
+  <p style="font-size:11px;color:var(--text-faint);text-align:center">RHS Group · Internal Tool · Confidential</p>
+</div>
+
+<!-- ════════════════ ADMIN LOGIN ════════════════ -->
+<div id="admin-login-page" style="display:none">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-badge">RHS</div>
+        <div class="login-title">Admin Login</div>
+        <div class="login-sub">Enter the Pricing Team access code</div>
+      </div>
+      <div class="form-group" style="margin-bottom:1rem">
+        <label class="form-label">Access code</label>
+        <input type="password" id="admin-pin" placeholder="Enter code" onkeydown="if(event.key==='Enter')doAdminLogin()">
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="doAdminLogin()">Access Board →</button>
+      <p id="login-error" style="color:var(--red);font-size:12px;margin-top:.75rem;display:none">Incorrect code. Please try again.</p>
+      <button class="btn btn-outline" style="width:100%;margin-top:.75rem;font-size:12px" onclick="enterAsAgent()">← Back to Agent view</button>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--text-faint);margin-top:1rem">RHS Group · Pricing Team · Confidential</p>
+  </div>
+</div>
+
+<!-- ════════════════ ADMIN PAGES ════════════════ -->
+
+<!-- BOARD PAGE -->
+<div id="page-board" class="page">
+  <div class="welcome-banner">
+    <div class="welcome-text">
+      <h2>Approval Board</h2>
+      <p>Review and action all pending special rate requests from sales team and agents worldwide.</p>
+    </div>
+    <span class="welcome-badge">PRICING TEAM</span>
+  </div>
+  <div class="stats" id="stats-grid"></div>
+  <div class="board-header">
+    <div class="board-title">Pending Requests</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-gold btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn btn-outline btn-sm" onclick="showPage('submit')">+ New</button>
+    </div>
+  </div>
+  <div class="filters">
+    <select id="f-status" onchange="renderBoard()">
+      <option value="pending">Pending only</option>
+      <option value="all">All requests</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+    </select>
+    <select id="f-origin" onchange="renderBoard()">
+      <option value="all">All origins</option>
+    </select>
+    <select id="f-office" onchange="renderBoard()">
+      <option value="all">All offices</option>
+    </select>
+    <input type="text" id="f-search" placeholder="Search name, cargo, customer…" oninput="renderBoard()">
+  </div>
+  <div id="request-list"></div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div id="page-history" class="page">
+  <div class="board-header">
+    <div class="board-title">Full History</div>
+    <button class="btn btn-gold btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+  <div class="filters">
+    <select id="h-status" onchange="renderHistory()">
+      <option value="all">All status</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+    </select>
+    <input type="text" id="h-search" placeholder="Search…" oninput="renderHistory()">
+  </div>
+  <div id="history-list"></div>
+</div>
+
+<!-- ADMIN SUBMIT PAGE -->
+<div id="page-submit" class="page">
+  <div class="board-header">
+    <div class="board-title">New Rate Request</div>
+  </div>
+  <div class="card">
+    <div id="submit-form-wrap">
+      <div class="form-section-title">Requester Information</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full name <span class="req">*</span></label>
+          <input type="text" id="a-name" placeholder="e.g. Ahmed Al Rashid">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Office / Company <span class="req">*</span></label>
+          <input type="text" id="a-office" placeholder="e.g. RHS Dubai">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input type="email" id="a-email" placeholder="name@company.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">WhatsApp number</label>
+          <input type="tel" id="a-phone" placeholder="+971 50 000 0000">
+        </div>
+      </div>
+      <div class="form-section-title">Shipment Details</div>
+      <div class="form-grid three">
+        <div class="form-group">
+          <label class="form-label">Origin port <span class="req">*</span></label>
+          <select id="a-origin">
+            <option value="">Select origin</option>
+            <option>NSA – Nhava Sheva</option>
+            <option>MUN – Mundra</option>
+            <option>HAZ – Hazira</option>
+            <option>KHI – Karachi</option>
+            <option>JEA – Jebel Ali</option>
+            <option>FUJ – Fujairah</option>
+            <option>SOH – Sohar</option>
+            <option>JED – Jeddah</option>
+            <option>Other (specify in notes)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Destination port <span class="req">*</span></label>
+          <select id="a-dest">
+            <option value="">Select destination</option>
+            <option>JEA – Jebel Ali</option>
+            <option>AUH – Abu Dhabi (Khalifa)</option>
+            <option>SHJ – Sharjah</option>
+            <option>AJM – Ajman</option>
+            <option>RAK – Ras Al Khaimah</option>
+            <option>UQW – Umm Al Quwain</option>
+            <option>SOH – Sohar</option>
+            <option>DMM – Dammam</option>
+            <option>RUH – Riyadh (inland)</option>
+            <option>JED – Jeddah</option>
+            <option>PZU – Port Sudan</option>
+            <option>HMD – Hamad (Qatar)</option>
+            <option>BAH – Bahrain</option>
+            <option>SAA – Shuwaikh (Kuwait)</option>
+            <option>UQR – Umm Qasr (Iraq)</option>
+            <option>NSA – Nhava Sheva</option>
+            <option>MUN – Mundra</option>
+            <option>KHI – Karachi</option>
+            <option>Other (specify in notes)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Container type <span class="req">*</span></label>
+          <select id="a-ctype">
+            <option value="">Select type</option>
+            <option>20' Dry</option>
+            <option>40'HC Dry</option>
+            <option>20' Tank – HAZ</option>
+            <option>20' Tank – Non-HAZ</option>
+            <option>40' Reefer</option>
+            <option>Mixed (see notes)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. of containers <span class="req">*</span></label>
+          <input type="number" id="a-qty" min="1" placeholder="e.g. 10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target rate (USD/box) <span class="req">*</span></label>
+          <input type="number" id="a-rate" min="0" placeholder="e.g. 185">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Shipment date</label>
+          <input type="date" id="a-date">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Cargo description</label>
+          <input type="text" id="a-cargo" placeholder="e.g. Steel coils, garments, chemicals…">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Customer / Shipper name</label>
+          <input type="text" id="a-customer" placeholder="e.g. Al Futtaim Trading LLC">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Justification / Notes <span class="req">*</span></label>
+          <textarea id="a-notes" placeholder="Why is a special rate needed? E.g. competitor quote received, long-term customer, high volume commitment, seasonal cargo…"></textarea>
+        </div>
+      </div>
+      <div class="form-submit-row">
+        <button class="btn btn-outline" onclick="clearForm('a')">Clear</button>
+        <button class="btn btn-primary" onclick="submitRequest('a')">Submit Request →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PUBLIC PAGES ════════════════ -->
+
+<!-- PUBLIC SUBMIT -->
+<div id="pub-page-submit" class="page">
+  <div class="submit-banner">
+    <h2>Submit a Special Rate Request</h2>
+    <p>Use this form to request a special freight rate for a specific shipment or customer. The pricing team will review and respond within 24 hours. All rates are subject to approval.</p>
+  </div>
+  <div class="card">
+    <div id="pub-submit-form-wrap">
+      <div class="form-section-title">Your Information</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Your full name <span class="req">*</span></label>
+          <input type="text" id="p-name" placeholder="e.g. Ahmed Al Rashid">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your office / company <span class="req">*</span></label>
+          <input type="text" id="p-office" placeholder="e.g. RHS Dubai / XYZ Shipping Agency">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input type="email" id="p-email" placeholder="name@company.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">WhatsApp number</label>
+          <input type="tel" id="p-phone" placeholder="+971 50 000 0000">
+        </div>
+      </div>
+      <div class="form-section-title">Shipment Details</div>
+      <div class="form-grid three">
+        <div class="form-group">
+          <label class="form-label">Origin port <span class="req">*</span></label>
+          <select id="p-origin">
+            <option value="">Select origin</option>
+            <option>NSA – Nhava Sheva</option>
+            <option>MUN – Mundra</option>
+            <option>HAZ – Hazira</option>
+            <option>KHI – Karachi</option>
+            <option>JEA – Jebel Ali</option>
+            <option>FUJ – Fujairah</option>
+            <option>SOH – Sohar</option>
+            <option>JED – Jeddah</option>
+            <option>Other (specify in notes)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Destination port <span class="req">*</span></label>
+          <select id="p-dest">
+            <option value="">Select destination</option>
+            <option>JEA – Jebel Ali</option>
+            <option>AUH – Abu Dhabi (Khalifa)</option>
+            <option>SHJ – Sharjah</option>
+            <option>AJM – Ajman</option>
+            <option>RAK – Ras Al Khaimah</option>
+            <option>UQW – Umm Al Quwain</option>
+            <option>SOH – Sohar</option>
+            <option>DMM – Dammam</option>
+            <option>RUH – Riyadh (inland)</option>
+            <option>JED – Jeddah</option>
+            <option>PZU – Port Sudan</option>
+            <option>HMD – Hamad (Qatar)</option>
+            <option>BAH – Bahrain</option>
+            <option>SAA – Shuwaikh (Kuwait)</option>
+            <option>UQR – Umm Qasr (Iraq)</option>
+            <option>NSA – Nhava Sheva</option>
+            <option>MUN – Mundra</option>
+            <option>KHI – Karachi</option>
+            <option>Other (specify in notes)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Container type <span class="req">*</span></label>
+          <select id="p-ctype">
+            <option value="">Select type</option>
+            <option>20' Dry</option>
+            <option>40'HC Dry</option>
+            <option>20' Tank – HAZ</option>
+            <option>20' Tank – Non-HAZ</option>
+            <option>40' Reefer</option>
+            <option>Mixed (see notes)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. of containers <span class="req">*</span></label>
+          <input type="number" id="p-qty" min="1" placeholder="e.g. 10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target rate (USD/box) <span class="req">*</span></label>
+          <input type="number" id="p-rate" min="0" placeholder="e.g. 185">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Requested shipment date</label>
+          <input type="date" id="p-date">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Cargo description</label>
+          <input type="text" id="p-cargo" placeholder="e.g. Steel coils, garments, chemicals…">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Customer / Shipper name</label>
+          <input type="text" id="p-customer" placeholder="e.g. Al Futtaim Trading LLC">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Reason / Justification <span class="req">*</span></label>
+          <textarea id="p-notes" placeholder="Why is a special rate needed? E.g. competitor quote, long-term customer, high volume, urgent shipment…"></textarea>
+        </div>
+      </div>
+      <div class="form-submit-row">
+        <button class="btn btn-outline" onclick="clearForm('p')">Clear</button>
+        <button class="btn btn-primary" onclick="submitRequest('p')">Submit Request →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PUBLIC TRACK -->
+<div id="pub-page-track" class="page">
+  <div class="board-header">
+    <div class="board-title">Track My Request</div>
+  </div>
+  <div class="card" style="margin-bottom:1rem">
+    <div class="form-group" style="max-width:400px">
+      <label class="form-label">Search by your name, customer or request ID</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="track-search" placeholder="e.g. Ahmed or REQ-005" style="flex:1;font-size:13px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm)">
+        <button class="btn btn-primary btn-sm" onclick="renderTrack()" style="padding:9px 16px">Search</button>
+      </div>
+    </div>
+  </div>
+  <div id="track-results"></div>
+</div>
+
+<!-- MARKET INTEL ADMIN PAGE -->
+<div id="page-marketintel" class="page">
+  <div class="welcome-banner">
+    <div class="welcome-text">
+      <h2>📊 Market Intelligence</h2>
+      <p>Competitor rates and corridor conditions submitted by your sales team and agents worldwide.</p>
+    </div>
+    <span class="welcome-badge">PRICING TEAM</span>
+  </div>
+  <div class="board-header">
+    <div class="board-title">Market Updates</div>
+    <button class="btn btn-outline btn-sm" onclick="markIntelRead()">✓ Mark all read</button>
+  </div>
+  <div class="filters">
+    <select id="mi-filter-corridor" onchange="renderAdminIntel()">
+      <option value="all">All corridors</option>
+    </select>
+    <select id="mi-filter-space" onchange="renderAdminIntel()">
+      <option value="all">All space conditions</option>
+      <option>Tight / Fully booked</option>
+      <option>Limited space</option>
+      <option>Normal availability</option>
+      <option>Excess space / Rate pressure</option>
+    </select>
+    <input type="text" id="mi-filter-search" placeholder="Search carrier, corridor, office…" oninput="renderAdminIntel()" style="flex:1;min-width:140px">
+  </div>
+  <div id="admin-intel-list"></div>
+</div>
+
+<!-- RATE GUIDELINES ADMIN PAGE -->
+<div id="page-rateguide" class="page">
+  <div class="welcome-banner">
+    <div class="welcome-text">
+      <h2>📋 Rate Guidelines</h2>
+      <p>Set floor, target and ceiling rates by corridor. Agents see these as a read-only rate reference when preparing quotes.</p>
+    </div>
+    <span class="welcome-badge">PRICING TEAM</span>
+  </div>
+  <div class="board-header">
+    <div class="board-title">Corridor Rate Entries</div>
+    <button class="btn btn-gold btn-sm" onclick="toggleRateForm(true)">+ Add Rate Entry</button>
+  </div>
+
+  <!-- Add Rate Form -->
+  <div id="rate-form-wrap" class="card" style="display:none;margin-bottom:1rem">
+    <div class="form-section-title">Add / Update Guideline Rate</div>
+    <div class="form-grid three">
+      <div class="form-group">
+        <label class="form-label">Origin port <span class="req">*</span></label>
+        <select id="rg-origin">
+          <option value="">Select origin</option>
+          <option>NSA – Nhava Sheva</option><option>MUN – Mundra</option><option>HAZ – Hazira</option>
+          <option>KHI – Karachi</option><option>JEA – Jebel Ali</option><option>FUJ – Fujairah</option>
+          <option>SOH – Sohar</option><option>JED – Jeddah</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Destination port <span class="req">*</span></label>
+        <select id="rg-dest">
+          <option value="">Select destination</option>
+          <option>JEA – Jebel Ali</option><option>AUH – Abu Dhabi (Khalifa)</option><option>SHJ – Sharjah</option>
+          <option>AJM – Ajman</option><option>RAK – Ras Al Khaimah</option><option>SOH – Sohar</option>
+          <option>DMM – Dammam</option><option>RUH – Riyadh (inland)</option><option>JED – Jeddah</option>
+          <option>HMD – Hamad (Qatar)</option><option>BAH – Bahrain</option><option>SAA – Shuwaikh (Kuwait)</option>
+          <option>UQR – Umm Qasr (Iraq)</option><option>NSA – Nhava Sheva</option><option>MUN – Mundra</option>
+          <option>KHI – Karachi</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Container type <span class="req">*</span></label>
+        <select id="rg-ctype">
+          <option value="">Select type</option>
+          <option>20' Dry</option><option>40'HC Dry</option><option>20' Tank – HAZ</option>
+          <option>20' Tank – Non-HAZ</option><option>40' Reefer</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Floor rate (USD) <span class="req">*</span></label>
+        <input type="number" id="rg-floor" placeholder="e.g. 150" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target rate (USD) <span class="req">*</span></label>
+        <input type="number" id="rg-target" placeholder="e.g. 190" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ceiling rate (USD)</label>
+        <input type="number" id="rg-ceiling" placeholder="e.g. 240" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Valid from</label>
+        <input type="date" id="rg-from">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Valid to</label>
+        <input type="date" id="rg-to">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Carrier / Scope</label>
+        <input type="text" id="rg-carrier" placeholder="e.g. All carriers / MSC only">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Internal notes (not shown to agents)</label>
+        <textarea id="rg-notes" placeholder="e.g. Peak season surcharge applies. Floor applies only for 10+ box commitments…"></textarea>
+      </div>
+    </div>
+    <div class="form-submit-row">
+      <button class="btn btn-outline" onclick="toggleRateForm(false)">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGuidelineRate()">Save Rate Entry →</button>
+    </div>
+  </div>
+  <div id="rate-guide-admin-list"></div>
+</div>
+
+<!-- PUBLIC MARKET INTEL -->
+<div id="pub-page-marketintel" class="page">
+  <div class="submit-banner">
+    <h2>📊 Share Market Intelligence</h2>
+    <p>Spotted a competitor rate? Noticed space conditions on a trade lane? Share it with the pricing team — your intel helps us stay competitive and serve customers better.</p>
+  </div>
+  <div class="card">
+    <div id="pub-intel-form-wrap">
+      <div class="form-section-title">Your Information</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Your full name <span class="req">*</span></label>
+          <input type="text" id="mi-name" placeholder="e.g. Ahmed Al Rashid">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your office <span class="req">*</span></label>
+          <input type="text" id="mi-office" placeholder="e.g. RHS Dubai / Oman / India">
+        </div>
+      </div>
+      <div class="form-section-title">Market Update</div>
+      <div class="form-grid three">
+        <div class="form-group">
+          <label class="form-label">Trade lane – Origin <span class="req">*</span></label>
+          <select id="mi-origin">
+            <option value="">Select origin</option>
+            <option>NSA – Nhava Sheva</option><option>MUN – Mundra</option><option>HAZ – Hazira</option>
+            <option>KHI – Karachi</option><option>JEA – Jebel Ali</option><option>FUJ – Fujairah</option>
+            <option>SOH – Sohar</option><option>JED – Jeddah</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Trade lane – Destination <span class="req">*</span></label>
+          <select id="mi-dest">
+            <option value="">Select destination</option>
+            <option>JEA – Jebel Ali</option><option>AUH – Abu Dhabi (Khalifa)</option><option>SHJ – Sharjah</option>
+            <option>SOH – Sohar</option><option>DMM – Dammam</option><option>JED – Jeddah</option>
+            <option>HMD – Hamad (Qatar)</option><option>BAH – Bahrain</option><option>NSA – Nhava Sheva</option>
+            <option>MUN – Mundra</option><option>KHI – Karachi</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Container type</label>
+          <select id="mi-ctype">
+            <option value="">Not specified</option>
+            <option>20' Dry</option><option>40'HC Dry</option><option>20' Tank – HAZ</option>
+            <option>20' Tank – Non-HAZ</option><option>40' Reefer</option><option>All types</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Competitor / Carrier name</label>
+          <input type="text" id="mi-carrier" placeholder="e.g. MSC, Evergreen, Hapag-Lloyd, CMA CGM…">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Competitor rate quoted (USD/box)</label>
+          <input type="number" id="mi-comprate" placeholder="e.g. 175" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date observed</label>
+          <input type="date" id="mi-obsdate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Space availability on this lane</label>
+          <select id="mi-space">
+            <option value="">Not specified</option>
+            <option>Tight / Fully booked</option>
+            <option>Limited space</option>
+            <option>Normal availability</option>
+            <option>Excess space / Rate pressure</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Market observations / Details <span class="req">*</span></label>
+          <textarea id="mi-notes" style="height:90px" placeholder="e.g. MSC offering $175/40HC on India-UAE. Space very tight due to Ramadan peak. Customer received offer from CMA CGM at $185 for 20 boxes. Rate valid until end of month…"></textarea>
+        </div>
+      </div>
+      <div class="form-submit-row">
+        <button class="btn btn-outline" onclick="clearIntelForm()">Clear</button>
+        <button class="btn btn-primary" onclick="submitMarketIntel()">Share Intel →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PUBLIC RATE REFERENCE -->
+<div id="pub-page-rates" class="page">
+  <div class="submit-banner">
+    <h2>📋 Rate Reference</h2>
+    <p>Guideline rates by corridor — use these as a reference when preparing customer quotations. All rates are indicative and subject to pricing team approval. Contact the pricing team for special rate requests.</p>
+  </div>
+  <div class="filters" style="margin-bottom:1rem">
+    <select id="pr-origin" onchange="renderPublicRates()">
+      <option value="all">All origins</option>
+    </select>
+    <select id="pr-dest" onchange="renderPublicRates()">
+      <option value="all">All destinations</option>
+    </select>
+    <select id="pr-ctype" onchange="renderPublicRates()">
+      <option value="all">All container types</option>
+      <option>20' Dry</option><option>40'HC Dry</option><option>20' Tank – HAZ</option>
+      <option>20' Tank – Non-HAZ</option><option>40' Reefer</option>
+    </select>
+  </div>
+  <div id="public-rates-list"></div>
+  <p class="ref-note">⚠️ Rates shown are internal guideline ranges only. Actual rates offered to customers require pricing team confirmation. Submit a Special Rate Request if the guideline rate is above customer expectations.</p>
+</div>
+
+<!-- DECISION MODAL -->
+<div class="modal-bg" id="decision-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Confirm Decision</div>
+    <div class="modal-sub" id="modal-sub">Add a note for the requester (optional but recommended):</div>
+    <textarea class="modal-textarea" id="modal-note" placeholder="e.g. Approved for 2 shipments only — next review in 30 days…"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn" id="modal-confirm-btn" onclick="confirmDecision()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ── Change these to your preference ──────────────────────────
+var ADMIN_CODE = 'RHS2024';   // <-- Change this to your secret code
+var ADMIN_NAME = 'YB';        // <-- Your name shown on decisions
+// ──────────────────────────────────────────────────────────────────────
+
+var isAdmin = false;
+var pendingDecision = { id: null, type: null };
+var nextId = 1;
+
+function getData() {
+  try { return JSON.parse(localStorage.getItem('rhs_requests') || '[]'); } catch(e) { return []; }
+}
+function saveData(d) { localStorage.setItem('rhs_requests', JSON.stringify(d)); }
+
+function getNextId() {
+  var data = getData();
+  var max = data.reduce(function(m, r) { return Math.max(m, r.id || 0); }, 0);
+  return max + 1;
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────
+function hideLanding() {
+  document.getElementById('landing-page').style.display = 'none';
+  document.getElementById('admin-login-page').style.display = 'none';
+}
+
+function enterAsAgent() {
+  hideLanding();
+  document.getElementById('admin-login-page').style.display = 'none';
+  document.getElementById('public-nav').style.display = 'flex';
+  document.getElementById('main-nav').style.display = 'none';
+  isAdmin = false;
+  showPublicPage('submit');
+}
+
+function enterAsAdmin() {
+  hideLanding();
+  document.getElementById('admin-login-page').style.display = 'block';
+  document.getElementById('admin-pin').focus();
+}
+
+function showAdminLogin() {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('public-nav').style.display = 'none';
+  document.getElementById('admin-login-page').style.display = 'block';
+}
+
+function doAdminLogin() {
+  var pin = document.getElementById('admin-pin').value;
+  if (pin === ADMIN_CODE) {
+    isAdmin = true;
+    document.getElementById('admin-login-page').style.display = 'none';
+    document.getElementById('landing-page').style.display = 'none';
+    document.getElementById('public-nav').style.display = 'none';
+    document.getElementById('main-nav').style.display = 'flex';
+    document.getElementById('btn-logout').style.display = '';
+    document.getElementById('header-office-label').textContent = 'Logged in as ' + ADMIN_NAME;
+    document.getElementById('header-office-label').style.display = '';
+    document.getElementById('admin-pin').value = '';
+    document.getElementById('login-error').style.display = 'none';
+    showPage('board');
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('admin-pin').value = '';
+    document.getElementById('admin-pin').focus();
+  }
+}
+
+function logout() {
+  isAdmin = false;
+  document.getElementById('main-nav').style.display = 'none';
+  document.getElementById('btn-logout').style.display = 'none';
+  document.getElementById('header-office-label').style.display = 'none';
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('landing-page').style.display = '';
+  showToast('Signed out', 'info');
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active')});
+  document.getElementById('page-' + name).classList.add('active');
+  var tab = document.getElementById('tab-' + name);
+  if (tab) tab.classList.add('active');
+  if (name === 'board') renderBoard();
+  if (name === 'history') renderHistory();
+  if (name === 'marketintel') renderAdminIntel();
+  if (name === 'rateguide') renderRateGuide();
+}
+
+function showPublicPage(name) {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('#public-nav .nav-tab').forEach(function(t){t.classList.remove('active')});
+  document.getElementById('pub-page-' + name).classList.add('active');
+  var tab = document.getElementById('pub-tab-' + name);
+  if (tab) tab.classList.add('active');
+  if (name === 'rates') renderPublicRates();
+}
+
+// ── RENDER BOARD ───────────────────────────────────────────────────────
+function renderStats() {
+  var data = getData();
+  var pending = data.filter(function(r){return r.status==='pending'}).length;
+  var approved = data.filter(function(r){return r.status==='approved'}).length;
+  var rejected = data.filter(function(r){return r.status==='rejected'}).length;
+  document.getElementById('stats-grid').innerHTML =
+    '<div class="stat-card"><div class="stat-label">Total Requests</div><div class="stat-value">' + data.length + '</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Pending Review</div><div class="stat-value pending">' + pending + '</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Approved</div><div class="stat-value approved">' + approved + '</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Rejected</div><div class="stat-value rejected">' + rejected + '</div></div>';
+  var badge = document.getElementById('pending-count');
+  if (pending > 0) { badge.style.display = ''; badge.textContent = pending; }
+  else { badge.style.display = 'none'; }
+}
+
+function populateBoardFilters() {
+  var data = getData();
+  var origins = [...new Set(data.map(function(r){return r.origin}))].sort();
+  var offices = [...new Set(data.map(function(r){return r.office}))].sort();
+  function fill(selId, items) {
+    var sel = document.getElementById(selId);
+    var cur = sel.value;
+    sel.innerHTML = '<option value="all">All ' + (selId.includes('origin') ? 'origins' : 'offices') + '</option>';
+    items.forEach(function(x){ sel.innerHTML += '<option' + (x===cur?' selected':'') + '>' + x + '</option>'; });
+  }
+  fill('f-origin', origins);
+  fill('f-office', offices);
+}
+
+function getFilteredRequests(statusSel, searchId, originSel, officeSel) {
+  var data = getData();
+  var s = document.getElementById(statusSel).value;
+  var q = (document.getElementById(searchId).value || '').toLowerCase();
+  var o = originSel ? document.getElementById(originSel).value : 'all';
+  var of = officeSel ? document.getElementById(officeSel).value : 'all';
+  return data.filter(function(r) {
+    if (s !== 'all' && r.status !== s) return false;
+    if (o !== 'all' && r.origin !== o) return false;
+    if (of !== 'all' && r.office !== of) return false;
+    if (q && !(
+      (r.name||'').toLowerCase().includes(q) ||
+      (r.cargo||'').toLowerCase().includes(q) ||
+      (r.customer||'').toLowerCase().includes(q) ||
+      (r.office||'').toLowerCase().includes(q) ||
+      ('req-' + r.id).includes(q.replace('#',''))
+    )) return false;
+    return true;
+  }).sort(function(a,b){ return b.id - a.id; });
+}
+
+function renderBoard() {
+  renderStats();
+  populateBoardFilters();
+  var filtered = getFilteredRequests('f-status','f-search','f-origin','f-office');
+  var pending = filtered.filter(function(r){return r.status==='pending'});
+  var decided = filtered.filter(function(r){return r.status!=='pending'});
+  var html = '';
+  if (filtered.length === 0) {
+    html = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No requests found</div><div class="empty-sub">Try adjusting your filters</div></div>';
+  } else {
+    if (pending.length > 0) {
+      html += '<div class="section-label">Awaiting your decision (' + pending.length + ')</div>';
+      pending.forEach(function(r){ html += buildCard(r, true); });
+    }
+    if (decided.length > 0) {
+      html += '<div class="section-label" style="margin-top:1.5rem">Decided (' + decided.length + ')</div>';
+      decided.forEach(function(r){ html += buildCard(r, false); });
+    }
+  }
+  document.getElementById('request-list').innerHTML = html;
+}
+
+function renderHistory() {
+  var filtered = getFilteredRequests('h-status','h-search',null,null);
+  var html = '';
+  if (filtered.length === 0) {
+    html = '<div class="empty-state"><div class="empty-icon">📁</div><div class="empty-title">No records found</div></div>';
+  } else {
+    filtered.forEach(function(r){ html += buildCard(r, false); });
+  }
+  document.getElementById('history-list').innerHTML = html;
+}
+
+function buildCard(r, showActions) {
+  var dnClass = r.status === 'approved' ? 'approved' : (r.status === 'rejected' ? 'rejected' : '');
+  var decNote = r.decisionNote
+    ? '<div class="req-decision-note ' + dnClass + '">💬 <strong>' + (r.decisionBy||'Pricing Team') + ':</strong> ' + r.decisionNote + '</div>'
+    : '';
+  var actions = '';
+  if (showActions && r.status === 'pending') {
+    actions = '<div class="action-btns">' +
+      '<button class="btn btn-approve btn-sm" onclick="openDecision(' + r.id + ',\'approved\')">✓ Approve</button>' +
+      '<button class="btn btn-reject btn-sm" onclick="openDecision(' + r.id + ',\'rejected\')">✗ Reject</button>' +
+      '</div>';
+  } else if (r.status !== 'pending') {
+    actions = '<span style="font-size:11px;color:var(--text-faint)">' +
+      (r.status==='approved' ? '✓ Approved' : '✗ Rejected') +
+      ' by ' + (r.decisionBy||'Pricing Team') + ' · ' + (r.decidedOn||'') +
+      '</span>';
+  }
+  return '<div class="req-card ' + r.status + '" id="req-' + r.id + '">' +
+    '<div class="req-top">' +
+      '<div>' +
+        '<div class="req-corridor">REQ-' + String(r.id).padStart(3,'0') + ' · ' + (r.origin||'') + ' → ' + (r.dest||'') +
+          '&ensp;<span class="badge ' + r.status + '">' + r.status.charAt(0).toUpperCase() + r.status.slice(1) + '</span></div>' +
+        '<div class="req-meta-line">' + (r.name||'') + ' · ' + (r.office||'') + ' · Submitted ' + (r.submittedOn||'') + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="req-chips">' +
+      '<div class="chip"><div class="chip-label">Container</div><div class="chip-val">' + (r.ctype||'—') + ' × ' + (r.qty||0) + '</div></div>' +
+      '<div class="chip"><div class="chip-label">Target Rate</div><div class="chip-val">USD ' + (r.rate||'—') + '</div></div>' +
+      '<div class="chip"><div class="chip-label">Customer</div><div class="chip-val">' + (r.customer||'—') + '</div></div>' +
+    '</div>' +
+    (r.notes ? '<div class="req-notes">📝 ' + r.notes + '</div>' : '') +
+    decNote +
+    '<div class="req-footer">' +
+      '<div class="req-cargo">📦 ' + (r.cargo||'—') + (r.shipDate ? ' · ETA ' + r.shipDate : '') + '</div>' +
+      actions +
+    '</div>' +
+  '</div>';
+}
+
+// ── DECISION MODAL ─────────────────────────────────────────────────────
+function openDecision(id, type) {
+  pendingDecision = { id: id, type: type };
+  var modal = document.getElementById('decision-modal');
+  var confirmBtn = document.getElementById('modal-confirm-btn');
+  document.getElementById('modal-note').value = '';
+  if (type === 'approved') {
+    document.getElementById('modal-title').textContent = '✓ Approve Request REQ-' + String(id).padStart(3,'0');
+    document.getElementById('modal-sub').textContent = 'Add a note for the requester (e.g. conditions, validity, number of shipments):';
+    document.getElementById('modal-note').placeholder = 'e.g. Approved for 1 shipment only. Rate valid until end of this month.';
+    confirmBtn.className = 'btn btn-approve';
+    confirmBtn.textContent = '✓ Confirm Approval';
+  } else {
+    document.getElementById('modal-title').textContent = '✗ Reject Request REQ-' + String(id).padStart(3,'0');
+    document.getElementById('modal-sub').textContent = 'Provide a reason (will be visible to the requester):';
+    document.getElementById('modal-note').placeholder = 'e.g. Rate below cost floor on this corridor. Counter-rate USD 200.';
+    confirmBtn.className = 'btn btn-reject';
+    confirmBtn.textContent = '✗ Confirm Rejection';
+  }
+  modal.classList.add('open');
+  setTimeout(function(){ document.getElementById('modal-note').focus(); }, 100);
+}
+
+function closeModal() {
+  document.getElementById('decision-modal').classList.remove('open');
+  pendingDecision = { id: null, type: null };
+}
+
+function confirmDecision() {
+  var data = getData();
+  var req = data.find(function(r){ return r.id === pendingDecision.id; });
+  if (!req) return;
+  req.status = pendingDecision.type;
+  req.decisionBy = ADMIN_NAME;
+  req.decisionNote = document.getElementById('modal-note').value.trim() || (pendingDecision.type === 'approved' ? 'Approved.' : 'Rejected.');
+  req.decidedOn = new Date().toISOString().slice(0,10);
+  saveData(data);
+  closeModal();
+  renderBoard();
+  showToast('REQ-' + String(req.id).padStart(3,'0') + ' ' + req.status, req.status === 'approved' ? 'success' : 'error');
+}
+
+// ── SUBMIT ─────────────────────────────────────────────────────────────
+function submitRequest(prefix) {
+  var get = function(id){ return (document.getElementById(prefix + '-' + id) || {}).value || ''; };
+  var name = get('name').trim();
+  var office = get('office').trim();
+  var origin = get('origin');
+  var dest = get('dest');
+  var ctype = get('ctype');
+  var qty = get('qty');
+  var rate = get('rate');
+  var notes = get('notes').trim();
+  if (!name || !office || !origin || !dest || !ctype || !qty || !rate || !notes) {
+    showToast('Please fill all required fields (marked with *)', 'error'); return;
+  }
+  var data = getData();
+  var id = getNextId();
+  data.push({
+    id: id,
+    name: name,
+    office: office,
+    email: get('email'),
+    phone: get('phone'),
+    origin: origin,
+    dest: dest,
+    ctype: ctype,
+    qty: parseInt(qty) || 0,
+    rate: parseFloat(rate) || 0,
+    cargo: get('cargo'),
+    customer: get('customer'),
+    shipDate: get('date'),
+    notes: notes,
+    status: 'pending',
+    submittedOn: new Date().toISOString().slice(0,10)
+  });
+  saveData(data);
+  clearForm(prefix);
+  var wrapId = (prefix === 'p' ? 'pub-submit-form-wrap' : 'submit-form-wrap');
+  document.getElementById(wrapId).innerHTML =
+    '<div class="success-screen">' +
+      '<div class="success-icon">✅</div>' +
+      '<div class="success-title">Request Submitted!</div>' +
+      '<div class="success-sub">Your request <strong>REQ-' + String(id).padStart(3,'0') + '</strong> has been submitted.<br>The pricing team will review and respond within 24 hours.<br><br>You can track your request in the <strong>Track My Request</strong> tab.</div>' +
+      '<button class="btn btn-primary" onclick="resetSubmitForm(\'' + prefix + '\')">Submit Another Request</button>' +
+    '</div>';
+  showToast('Request REQ-' + String(id).padStart(3,'0') + ' submitted!', 'success');
+  if (isAdmin) { renderStats(); }
+}
+
+function resetSubmitForm(prefix) {
+  var wrapId = (prefix === 'p' ? 'pub-submit-form-wrap' : 'submit-form-wrap');
+  location.reload();
+}
+
+function clearForm(prefix) {
+  var fields = ['name','office','email','phone','origin','dest','ctype','qty','rate','cargo','customer','date','notes'];
+  fields.forEach(function(f){
+    var el = document.getElementById(prefix + '-' + f);
+    if (el) el.value = '';
+  });
+}
+
+// ── TRACK ──────────────────────────────────────────────────────────────
+function renderTrack() {
+  var q = (document.getElementById('track-search').value || '').toLowerCase().replace(/[#\s]/g,'');
+  if (!q) { showToast('Enter a name or request ID to search', 'error'); return; }
+  var data = getData();
+  var results = data.filter(function(r){
+    return (r.name||'').toLowerCase().includes(q) ||
+           ('req-' + String(r.id).padStart(3,'0')).includes(q) ||
+           String(r.id).includes(q);
+  }).sort(function(a,b){ return b.id - a.id; });
+  if (results.length === 0) {
+    document.getElementById('track-results').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No requests found</div><div class="empty-sub">Try searching by your name or REQ ID</div></div>';
+    return;
+  }
+  var html = '';
+  results.forEach(function(r){ html += buildTrackCard(r); });
+  document.getElementById('track-results').innerHTML = html;
+}
+
+function buildTrackCard(r) {
+  var statusIcon = r.status==='pending' ? '⏳' : (r.status==='approved' ? '✅' : '❌');
+  var decNote = r.decisionNote
+    ? '<div class="req-decision-note ' + r.status + '">💬 <strong>Pricing Team:</strong> ' + r.decisionNote + '</div>'
+    : '';
+  return '<div class="req-card ' + r.status + '">' +
+    '<div class="req-top">' +
+      '<div>' +
+        '<div class="req-corridor">' + statusIcon + ' REQ-' + String(r.id).padStart(3,'0') + ' · ' + (r.origin||'') + ' → ' + (r.dest||'') +
+          '&ensp;<span class="badge ' + r.status + '">' + r.status.charAt(0).toUpperCase() + r.status.slice(1) + '</span></div>' +
+        '<div class="req-meta-line">Submitted by ' + (r.name||'') + ' · ' + (r.office||'') + ' · ' + (r.submittedOn||'') + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="req-chips">' +
+      '<div class="chip"><div class="chip-label">Container</div><div class="chip-val">' + (r.ctype||'—') + ' × ' + (r.qty||0) + '</div></div>' +
+      '<div class="chip"><div class="chip-label">Target Rate</div><div class="chip-val">USD ' + (r.rate||'—') + '</div></div>' +
+      '<div class="chip"><div class="chip-label">Shipment Date</div><div class="chip-val">' + (r.shipDate||'TBC') + '</div></div>' +
+    '</div>' +
+    decNote +
+    '<div class="req-footer"><div class="req-cargo">📦 ' + (r.cargo||'—') + ' · Customer: ' + (r.customer||'—') + '</div></div>' +
+  '</div>';
+}
+
+// ── EXPORT CSV ─────────────────────────────────────────────────────────
+function exportCSV() {
+  var data = getData();
+  if (data.length === 0) { showToast('No data to export', 'error'); return; }
+  var headers = ['ID','Name','Office','Email','Phone','Origin','Destination','Container','Qty','Rate(USD)','Cargo','Customer','ShipDate','Notes','Status','DecisionBy','DecisionNote','SubmittedOn','DecidedOn'];
+  var rows = data.map(function(r){
+    return [
+      'REQ-'+String(r.id).padStart(3,'0'), r.name, r.office, r.email||'', r.phone||'',
+      r.origin, r.dest, r.ctype, r.qty, r.rate,
+      r.cargo||'', r.customer||'', r.shipDate||'', '"'+(r.notes||'').replace(/"/g,"''")+'"',
+      r.status, r.decisionBy||'', '"'+(r.decisionNote||'').replace(/"/g,"''")+'"',
+      r.submittedOn||'', r.decidedOn||''
+    ].join(',');
+  });
+  var csv = [headers.join(',')].concat(rows).join('\n');
+  var blob = new Blob([csv], {type:'text/csv'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'RHS_Rate_Requests_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  showToast('Exported ' + data.length + ' records', 'success');
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function(){ t.className = 'toast ' + type; }, 3000);
+}
+
+// ── MARKET INTEL DATA ─────────────────────────────────────────────────
+function getIntelData() {
+  try { return JSON.parse(localStorage.getItem('rhs_market_intel') || '[]'); } catch(e) { return []; }
+}
+function saveIntelData(d) { localStorage.setItem('rhs_market_intel', JSON.stringify(d)); }
+
+function getIntelNextId() {
+  var data = getIntelData();
+  var max = data.reduce(function(m, r) { return Math.max(m, r.id || 0); }, 0);
+  return max + 1;
+}
+
+function submitMarketIntel() {
+  var get = function(id) { return (document.getElementById(id) || {}).value || ''; };
+  var name = get('mi-name').trim();
+  var office = get('mi-office').trim();
+  var origin = get('mi-origin');
+  var dest = get('mi-dest');
+  var notes = get('mi-notes').trim();
+  if (!name || !office || !origin || !dest || !notes) {
+    showToast('Please fill all required fields (marked with *)', 'error'); return;
+  }
+  var data = getIntelData();
+  var id = getIntelNextId();
+  data.push({
+    id: id,
+    name: name,
+    office: office,
+    origin: origin,
+    dest: dest,
+    ctype: get('mi-ctype'),
+    carrier: get('mi-carrier'),
+    comprate: get('mi-comprate'),
+    obsdate: get('mi-obsdate'),
+    space: get('mi-space'),
+    notes: notes,
+    submittedOn: new Date().toISOString().slice(0, 10),
+    isNew: true
+  });
+  saveIntelData(data);
+  clearIntelForm();
+  document.getElementById('pub-intel-form-wrap').innerHTML =
+    '<div class="success-screen">' +
+      '<div class="success-icon">✅</div>' +
+      '<div class="success-title">Intel Shared!</div>' +
+      '<div class="success-sub">Thank you, <strong>' + name + '</strong>.<br>Your market update has been sent to the pricing team.</div>' +
+      '<button class="btn btn-primary" onclick="location.reload()">Share Another Update</button>' +
+    '</div>';
+  updateIntelBadge();
+  showToast('Market intel submitted. Thank you!', 'success');
+}
+
+function clearIntelForm() {
+  ['mi-name','mi-office','mi-origin','mi-dest','mi-ctype','mi-carrier','mi-comprate','mi-obsdate','mi-space','mi-notes'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+function updateIntelBadge() {
+  var data = getIntelData();
+  var newCount = data.filter(function(r) { return r.isNew; }).length;
+  var badge = document.getElementById('intel-new-count');
+  if (badge) {
+    if (newCount > 0) { badge.style.display = ''; badge.textContent = newCount; }
+    else { badge.style.display = 'none'; }
+  }
+}
+
+function markIntelRead() {
+  var data = getIntelData();
+  data.forEach(function(r) { r.isNew = false; });
+  saveIntelData(data);
+  updateIntelBadge();
+  renderAdminIntel();
+  showToast('All updates marked as read', 'info');
+}
+
+function deleteIntel(id) {
+  if (!confirm('Delete this market intel entry?')) return;
+  var data = getIntelData().filter(function(r) { return r.id !== id; });
+  saveIntelData(data);
+  renderAdminIntel();
+  showToast('Entry deleted', 'info');
+}
+
+function renderAdminIntel() {
+  updateIntelBadge();
+  var data = getIntelData();
+  var corridorSel = document.getElementById('mi-filter-corridor');
+  var spaceSel = document.getElementById('mi-filter-space');
+  var searchEl = document.getElementById('mi-filter-search');
+  if (!corridorSel) return;
+  // populate corridor filter
+  var corridors = [...new Set(data.map(function(r) { return r.origin + ' → ' + r.dest; }))].sort();
+  var curCor = corridorSel.value;
+  corridorSel.innerHTML = '<option value="all">All corridors</option>';
+  corridors.forEach(function(c) { corridorSel.innerHTML += '<option' + (c === curCor ? ' selected' : '') + '>' + c + '</option>'; });
+  var corFilter = corridorSel.value;
+  var spaceFilter = spaceSel ? spaceSel.value : 'all';
+  var q = searchEl ? searchEl.value.toLowerCase() : '';
+  var filtered = data.filter(function(r) {
+    var corr = r.origin + ' → ' + r.dest;
+    if (corFilter !== 'all' && corr !== corFilter) return false;
+    if (spaceFilter !== 'all' && r.space !== spaceFilter) return false;
+    if (q && !(
+      (r.name||'').toLowerCase().includes(q) ||
+      (r.carrier||'').toLowerCase().includes(q) ||
+      (r.office||'').toLowerCase().includes(q) ||
+      (r.origin||'').toLowerCase().includes(q) ||
+      (r.dest||'').toLowerCase().includes(q) ||
+      (r.notes||'').toLowerCase().includes(q)
+    )) return false;
+    return true;
+  }).sort(function(a, b) { return b.id - a.id; });
+  var el = document.getElementById('admin-intel-list');
+  if (!el) return;
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📡</div><div class="empty-title">No market updates yet</div><div class="empty-sub">Agents can share intel via the Market Intel tab in the agent portal</div></div>';
+    return;
+  }
+  el.innerHTML = filtered.map(function(r) { return buildIntelCard(r, true); }).join('');
+}
+
+function buildIntelCard(r, showDelete) {
+  var spaceClass = { 'Tight / Fully booked': 'tight', 'Limited space': 'limited', 'Normal availability': 'normal', 'Excess space / Rate pressure': 'excess' }[r.space] || '';
+  var spaceTag = r.space ? '<span class="intel-space-tag ' + spaceClass + '">📦 ' + r.space + '</span>' : '';
+  var rateTag = r.comprate ? '<span class="intel-rate-tag">💲 USD ' + r.comprate + '/box' + (r.carrier ? ' (' + r.carrier + ')' : '') + '</span>' : '';
+  var ctypeTag = r.ctype ? '<span class="chip" style="display:inline-block;padding:3px 10px;font-size:11px;">' + r.ctype + '</span>' : '';
+  var newBadge = r.isNew ? '<span class="badge new" style="margin-left:8px">NEW</span>' : '';
+  var deleteBtn = showDelete ? '<button class="btn btn-outline btn-sm" onclick="deleteIntel(' + r.id + ')" style="font-size:11px;color:var(--red);border-color:var(--red-mid)">🗑 Delete</button>' : '';
+  return '<div class="intel-card">' +
+    '<div class="intel-top">' +
+      '<div>' +
+        '<div class="intel-corridor">📡 ' + (r.origin||'') + ' → ' + (r.dest||'') + newBadge + '</div>' +
+        '<div class="intel-meta">' + (r.name||'') + ' · ' + (r.office||'') + ' · ' + (r.submittedOn||'') + (r.obsdate ? ' · Observed: ' + r.obsdate : '') + '</div>' +
+      '</div>' +
+      deleteBtn +
+    '</div>' +
+    '<div class="intel-chips">' + rateTag + spaceTag + ctypeTag + '</div>' +
+    '<div class="intel-body">' + (r.notes||'') + '</div>' +
+  '</div>';
+}
+
+// ── GUIDELINE RATES ───────────────────────────────────────────────────
+function getRateData() {
+  try { return JSON.parse(localStorage.getItem('rhs_guideline_rates') || '[]'); } catch(e) { return []; }
+}
+function saveRateData(d) { localStorage.setItem('rhs_guideline_rates', JSON.stringify(d)); }
+
+function getRateNextId() {
+  var data = getRateData();
+  var max = data.reduce(function(m, r) { return Math.max(m, r.id || 0); }, 0);
+  return max + 1;
+}
+
+function toggleRateForm(show) {
+  document.getElementById('rate-form-wrap').style.display = show ? 'block' : 'none';
+  if (show) document.getElementById('rg-origin').focus();
+}
+
+function saveGuidelineRate() {
+  var get = function(id) { return (document.getElementById(id) || {}).value || ''; };
+  var origin = get('rg-origin');
+  var dest = get('rg-dest');
+  var ctype = get('rg-ctype');
+  var floor = get('rg-floor');
+  var target = get('rg-target');
+  if (!origin || !dest || !ctype || !floor || !target) {
+    showToast('Origin, destination, container type, floor and target rate are required', 'error'); return;
+  }
+  var data = getRateData();
+  var id = getRateNextId();
+  data.push({
+    id: id,
+    origin: origin,
+    dest: dest,
+    ctype: ctype,
+    floor: parseFloat(floor) || 0,
+    target: parseFloat(target) || 0,
+    ceiling: parseFloat(get('rg-ceiling')) || null,
+    validFrom: get('rg-from'),
+    validTo: get('rg-to'),
+    carrier: get('rg-carrier'),
+    notes: get('rg-notes'),
+    updatedOn: new Date().toISOString().slice(0, 10),
+    updatedBy: ADMIN_NAME
+  });
+  saveRateData(data);
+  toggleRateForm(false);
+  ['rg-origin','rg-dest','rg-ctype','rg-floor','rg-target','rg-ceiling','rg-from','rg-to','rg-carrier','rg-notes'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  renderRateGuide();
+  showToast('Rate entry saved for ' + origin + ' → ' + dest, 'success');
+}
+
+function deleteRate(id) {
+  if (!confirm('Remove this rate entry?')) return;
+  var data = getRateData().filter(function(r) { return r.id !== id; });
+  saveRateData(data);
+  renderRateGuide();
+  showToast('Rate entry removed', 'info');
+}
+
+function isRateValid(r) {
+  if (!r.validTo) return null; // no date set
+  return new Date().toISOString().slice(0, 10) <= r.validTo;
+}
+
+function renderRateGuide() {
+  var data = getRateData().sort(function(a, b) { return b.id - a.id; });
+  var el = document.getElementById('rate-guide-admin-list');
+  if (!el) return;
+  if (data.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No rate entries yet</div><div class="empty-sub">Click "+ Add Rate Entry" to set guideline rates for corridors</div></div>';
+    return;
+  }
+  var html = '<div class="card" style="padding:0"><div class="rate-wrap"><table class="rate-table">' +
+    '<thead><tr>' +
+      '<th>Corridor</th><th>Type</th>' +
+      '<th>Floor (USD)</th><th>Target (USD)</th><th>Ceiling (USD)</th>' +
+      '<th>Validity</th><th>Carrier / Scope</th><th>Updated</th><th></th>' +
+    '</tr></thead><tbody>';
+  data.forEach(function(r) {
+    var valid = isRateValid(r);
+    var pill = valid === null ? '<span class="rate-pill nodate">Open</span>' :
+               valid ? '<span class="rate-pill valid">✓ Valid</span>' : '<span class="rate-pill expired">Expired</span>';
+    var validity = (r.validFrom ? r.validFrom : '—') + ' → ' + (r.validTo ? r.validTo : 'Open');
+    html += '<tr>' +
+      '<td><strong>' + (r.origin||'') + '</strong><br><span style="font-size:11px;color:var(--text-faint)">→ ' + (r.dest||'') + '</span></td>' +
+      '<td><span style="font-size:12px">' + (r.ctype||'') + '</span></td>' +
+      '<td class="rate-floor">$' + r.floor + '</td>' +
+      '<td class="rate-target">$' + r.target + '</td>' +
+      '<td class="rate-ceiling">' + (r.ceiling ? '$' + r.ceiling : '—') + '</td>' +
+      '<td>' + pill + '<br><span style="font-size:10px;color:var(--text-faint)">' + validity + '</span></td>' +
+      '<td style="font-size:12px">' + (r.carrier || '—') + (r.notes ? '<br><span style="font-size:10px;color:var(--text-faint)">📝 ' + r.notes.slice(0,40) + (r.notes.length>40?'…':'') + '</span>' : '') + '</td>' +
+      '<td style="font-size:11px;color:var(--text-faint)">' + (r.updatedOn||'') + '<br>' + (r.updatedBy||'') + '</td>' +
+      '<td><button class="btn btn-outline btn-sm" style="font-size:11px;color:var(--red);border-color:var(--red-mid)" onclick="deleteRate(' + r.id + ')">🗑</button></td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div></div>';
+  el.innerHTML = html;
+}
+
+function renderPublicRates() {
+  var data = getRateData();
+  var originEl = document.getElementById('pr-origin');
+  var destEl = document.getElementById('pr-dest');
+  var ctypeEl = document.getElementById('pr-ctype');
+  if (!originEl) return;
+
+  // populate filters
+  var origins = [...new Set(data.map(function(r){return r.origin}))].sort();
+  var dests = [...new Set(data.map(function(r){return r.dest}))].sort();
+  var curOrigin = originEl.value, curDest = destEl.value;
+  originEl.innerHTML = '<option value="all">All origins</option>';
+  origins.forEach(function(o){ originEl.innerHTML += '<option'+(o===curOrigin?' selected':'')+'>'+o+'</option>'; });
+  destEl.innerHTML = '<option value="all">All destinations</option>';
+  dests.forEach(function(d){ destEl.innerHTML += '<option'+(d===curDest?' selected':'')+'>'+d+'</option>'; });
+
+  var oFilter = originEl.value, dFilter = destEl.value, cFilter = ctypeEl ? ctypeEl.value : 'all';
+  var filtered = data.filter(function(r) {
+    if (oFilter !== 'all' && r.origin !== oFilter) return false;
+    if (dFilter !== 'all' && r.dest !== dFilter) return false;
+    if (cFilter !== 'all' && r.ctype !== cFilter) return false;
+    return true;
+  }).sort(function(a,b){ return (a.origin+a.dest).localeCompare(b.origin+b.dest); });
+
+  var el = document.getElementById('public-rates-list');
+  if (!el) return;
+  if (filtered.length === 0) {
+    el.innerHTML = data.length === 0
+      ? '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No guideline rates published yet</div><div class="empty-sub">Contact the pricing team for rate enquiries</div></div>'
+      : '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No rates match your filter</div><div class="empty-sub">Try adjusting the corridor or container type filter</div></div>';
+    return;
+  }
+
+  var html = '<div class="rate-wrap"><table class="rate-table">' +
+    '<thead><tr>' +
+      '<th>Corridor</th><th>Container</th>' +
+      '<th>Guideline Rate (USD)</th>' +
+      '<th>Carrier / Scope</th><th>Validity</th>' +
+    '</tr></thead><tbody>';
+  filtered.forEach(function(r) {
+    var valid = isRateValid(r);
+    var pill = valid === null ? '<span class="rate-pill nodate">Open</span>' :
+               valid ? '<span class="rate-pill valid">✓ Current</span>' : '<span class="rate-pill expired">Expired</span>';
+    var rangeText = r.ceiling
+      ? '$' + r.target + ' <span style="font-size:11px;color:var(--text-faint)">(range $' + r.floor + ' – $' + r.ceiling + ')</span>'
+      : '$' + r.target + ' <span style="font-size:11px;color:var(--text-faint)">(floor $' + r.floor + ')</span>';
+    html += '<tr>' +
+      '<td><strong>' + (r.origin||'') + '</strong> → <strong>' + (r.dest||'') + '</strong></td>' +
+      '<td>' + (r.ctype||'') + '</td>' +
+      '<td class="rate-target">' + rangeText + '</td>' +
+      '<td style="font-size:12px">' + (r.carrier||'All carriers') + '</td>' +
+      '<td>' + pill + (r.validTo ? '<br><span style="font-size:10px;color:var(--text-faint)">Until ' + r.validTo + '</span>' : '') + '</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
+}
+
+// ── KEYBOARD SHORTCUT ──────────────────────────────────────────────────
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>
